@@ -115,9 +115,12 @@ there is not a cosmetic bug; it is the whole castle.
 **Recommendation: (b), with (a)'s tests kept as a second layer.** The safe design is the one where
 the wrong outcome is impossible, not merely currently avoided. Moving the title off the Lua `eval`
 path means an attacker title can never be code, whatever a future edit does — it fails closed by
-construction. Because the fork is ours, this is a change we can make. Until the fork exposes that
-argument API, (a)'s tests are the stopgap; they are worth keeping even after (b) lands, as the
-second layer that catches a regression in whatever escaping the argument format still needs.
+construction. Because the fork is ours, the plugin side is ours to change, but whether Hyprland's
+Lua-era control socket offers a plugin a plain-argument way in has not been checked: the hyprland-
+plugins review lists it as needing research (F3, option B). If none exists, step 6 of the plan waits
+and (a)'s tests are the only layer. Until the fork exposes that argument API, (a)'s tests are the
+stopgap; they are worth keeping even after (b) lands, as the second layer that catches a regression
+in whatever escaping the argument format still needs.
 
 **How to seal it.**
 
