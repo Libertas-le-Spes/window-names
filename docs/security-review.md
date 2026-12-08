@@ -51,7 +51,7 @@ bad input (F2) and treating name files as hostile (F3).
 
 | id | severity | title | location |
 |---|---|---|---|
-| F1 | Medium | A window title becomes Lua code in the compositor; only hand-written escaping stops injection | `window_names/desktops/hyprland.py:38` |
+| F1 | Medium | A window title becomes Lua code in the compositor; only hand-written escaping stops injection | `window_names/desktops/hyprland.py:39` |
 | F2 | Medium | One bad title stops every title bar until next login; the loop has no error handling | `window_names/service.py:12`, `window_names/desktops/hyprland.py:57` |
 | F3 | Medium | Name files from other tools are read unguarded; a pipe hangs the tool, a huge file floods it | `window_names/given_names.py:10` |
 | F4 | Medium | Sway markup check reads only the main config file; an attacker title can inject pango markup | `window_names/desktops/sway.py:18` |
@@ -78,7 +78,7 @@ named a tab" and "a web page ran code in your compositor."
 
 **What stops it today, and does it hold.** Before building the line, the code rewrites every `"`,
 every `\`, and every control byte as a Lua numeric escape (`\034` for `"`, and so on), at
-`window_names/desktops/hyprland.py:38`. To check this is not just plausible but true, a set of
+`window_names/desktops/hyprland.py:39`. To check this is not just plausible but true, a set of
 hostile made-up titles was run through the real `_set_title` and the resulting Lua was executed
 under `lua5.4`, `lua` and `luajit`, with a `marker()` function planted that screams if it is ever
 called:
@@ -316,6 +316,11 @@ re-derive them, and so a change that breaks one is noticed.
 - **Hyprland event socket is not trusted.** The second socket is read only as a wake-up and its
   bytes are discarded (`window_names/desktops/hyprland.py:42`); no decision is made from event
   content, so a forged event cannot steer anything.
+- **Sway and i3 command quoting was read, not run.** The title goes into `title_format "…"` after `\`
+  and `"` are escaped (`window_names/desktops/i3_family.py:30`). The quoting rules were read in
+  Sway's source (see Sources) but never run against a real Sway or i3, so this is not claimed sound,
+  and the Sway path stays marked "not tested on a real desktop" in the README. A round-trip test like
+  F1's, against a real Sway, would settle it.
 - **X11 titles are set through argv, not a shell.** `xprop` is invoked as an argument list, never a
   shell string (`window_names/desktops/xprop.py:38`), so a title cannot inject a shell command. The
   window id handed to `xprop` is constrained to `0x[0-9a-f]+` by the regex that produced it.
